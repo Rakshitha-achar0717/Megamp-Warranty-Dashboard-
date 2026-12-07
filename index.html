@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Megamp | Battery Warranty Claims</title>
+<style>
+:root{--navy:#14243d;--orange:#f28c28;--bg:#f4f6fa;--muted:#68758a;--line:#e5e9f0;--green:#16845b;--red:#c84646}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1e293b}
+header{background:var(--navy);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:700;letter-spacing:.3px}.brand span{color:#ffad55}
+header small{color:#c8d2e1}.container{max-width:1200px;margin:30px auto;padding:0 22px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:26px;margin:0 0 7px;color:var(--navy)}.sub{color:var(--muted);font-size:14px}
+.date{font-size:13px;color:var(--muted);background:white;border:1px solid var(--line);padding:10px 13px;border-radius:9px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:14px;margin-bottom:22px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 3px 12px #172b4d08}
+.card .label{font-size:12px;color:var(--muted);margin-bottom:10px}.card .number{font-size:27px;font-weight:700;color:var(--navy)}
+.card.total{border-top:4px solid var(--orange)}.card.new{border-top:4px solid #64748b}.card.inspect{border-top:4px solid #3977c7}.card.approved{border-top:4px solid var(--green)}.card.rejected{border-top:4px solid var(--red)}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 3px 12px #172b4d08}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:17px}
+h2{font-size:17px;margin:0;color:var(--navy)}.filters{display:flex;gap:10px;flex-wrap:wrap}
+input,select{border:1px solid #d8dee8;border-radius:8px;padding:10px 12px;font-size:13px;background:white;color:#263449}
+input{min-width:230px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;background:#f3f5f9;color:#59677c;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:13px 12px}
+td{padding:13px 12px;border-bottom:1px solid var(--line);font-size:13px}tbody tr:hover{background:#fafbfd}
+.claim{font-weight:700;color:var(--navy)}.serial{color:var(--muted);font-size:12px}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.s-New{background:#edf0f5;color:#536174}.s-Inspection{background:#e8f1ff;color:#2862a5}.s-Approved{background:#e4f5ed;color:#14734e}.s-Rejected{background:#fdeaea;color:#b33b3b}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.btn{border:0;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.btn-primary{background:var(--navy);color:white}.btn-approve{background:#e4f5ed;color:#14734e}.btn-reject{background:#fdeaea;color:#b33b3b}.btn:disabled{opacity:.45;cursor:not-allowed}
+.empty{text-align:center;padding:28px;color:var(--muted)}
+footer{text-align:center;color:#8993a3;font-size:12px;padding:22px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.card.total{grid-column:span 2}}
+@media(max-width:480px){.container{padding:0 13px}.cards{gap:9px}.card{padding:13px}.card .number{font-size:23px}input{min-width:100%}.filters{width:100%}.filters input,.filters select{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MEGAMP <span>INDUSTRIES</span></div>
+  <small>Warranty Operations Portal</small>
+</header>
+<main class="container">
+  <section class="intro">
+    <div><h1>Battery Warranty Claims</h1><div class="sub">Track, review and update customer warranty claims.</div></div>
+    <div class="date" id="today"></div>
+  </section>
+  <section class="cards" aria-label="Claim summary">
+    <div class="card total"><div class="label">TOTAL CLAIMS</div><div class="number" id="totalCount">0</div></div>
+    <div class="card new"><div class="label">NEW</div><div class="number" id="newCount">0</div></div>
+    <div class="card inspect"><div class="label">IN INSPECTION</div><div class="number" id="inspectionCount">0</div></div>
+    <div class="card approved"><div class="label">APPROVED</div><div class="number" id="approvedCount">0</div></div>
+    <div class="card rejected"><div class="label">REJECTED</div><div class="number" id="rejectedCount">0</div></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Warranty Claims</h2>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Search claim number or serial..." aria-label="Search claims">
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="All">All statuses</option><option>New</option><option>Inspection</option><option>Approved</option><option>Rejected</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Claim number</th><th>Serial number</th><th>Battery model</th><th>City</th><th>Claim date</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="claimsBody"></tbody>
+      </table>
+      <div id="emptyMessage" class="empty" hidden>No claims match your search.</div>
+    </div>
+  </section>
+</main>
+<footer>Megamp Industries · Battery Warranty Claims Dashboard · Sample data for assessment</footer>
+<script>
+// Fictional sample claims as required by the assignment.
+const claims = [
+ {claimNo:"WC-1001",serial:"MB12-240518-0042",model:"MB-12V-100Ah",city:"Mysuru",date:"2026-11-28",status:"New"},
+ {claimNo:"WC-1002",serial:"MB24-240520-0118",model:"MB-24V-150Ah",city:"Bengaluru",date:"2026-11-27",status:"Inspection"},
+ {claimNo:"WC-1003",serial:"MB12-240521-0073",model:"MB-12V-100Ah",city:"Mandya",date:"2026-11-26",status:"Approved"},
+ {claimNo:"WC-1004",serial:"MB48-240522-0031",model:"MB-48V-200Ah",city:"Mangaluru",date:"2026-11-25",status:"Rejected"},
+ {claimNo:"WC-1005",serial:"MB24-240523-0095",model:"MB-24V-150Ah",city:"Hubballi",date:"2026-11-24",status:"New"},
+ {claimNo:"WC-1006",serial:"MB12-240524-0026",model:"MB-12V-100Ah",city:"Tumakuru",date:"2026-11-23",status:"Inspection"},
+ {claimNo:"WC-1007",serial:"MB48-240525-0144",model:"MB-48V-200Ah",city:"Hassan",date:"2026-11-22",status:"Approved"},
+ {claimNo:"WC-1008",serial:"MB24-240526-0068",model:"MB-24V-150Ah",city:"Udupi",date:"2026-11-21",status:"New"},
+ {claimNo:"WC-1009",serial:"MB12-240527-0102",model:"MB-12V-100Ah",city:"Chikkamagaluru",date:"2026-11-20",status:"Inspection"},
+ {claimNo:"WC-1010",serial:"MB48-240528-0057",model:"MB-48V-200Ah",city:"Davangere",date:"2026-11-19",status:"Rejected"},
+ {claimNo:"WC-1011",serial:"MB24-240529-0133",model:"MB-24V-150Ah",city:"Shivamogga",date:"2026-11-18",status:"New"},
+ {claimNo:"WC-1012",serial:"MB12-240530-0084",model:"MB-12V-100Ah",city:"Chamarajanagar",date:"2026-11-17",status:"Approved"},
+ {claimNo:"WC-1013",serial:"MB48-240531-0019",model:"MB-48V-200Ah",city:"Belagavi",date:"2026-11-16",status:"Inspection"},
+ {claimNo:"WC-1014",serial:"MB24-240601-0048",model:"MB-24V-150Ah",city:"Kolar",date:"2026-11-15",status:"New"},
+ {claimNo:"WC-1015",serial:"MB12-240602-0121",model:"MB-12V-100Ah",city:"Kundapura",date:"2026-11-14",status:"Rejected"}
+];
+
+const body = document.getElementById("claimsBody");
+const searchInput = document.getElementById("searchInput");
+const statusFilter = document.getElementById("statusFilter");
+
+function updateSummary() {
+  document.getElementById("totalCount").textContent = claims.length;
+  document.getElementById("newCount").textContent = claims.filter(c => c.status === "New").length;
+  document.getElementById("inspectionCount").textContent = claims.filter(c => c.status === "Inspection").length;
+  document.getElementById("approvedCount").textContent = claims.filter(c => c.status === "Approved").length;
+  document.getElementById("rejectedCount").textContent = claims.filter(c => c.status === "Rejected").length;
+}
+
+function actionButtons(claim) {
+  if (claim.status === "New") {
+    return `<button class="btn btn-primary" onclick="moveToInspection('${claim.claimNo}')">Start inspection</button>`;
+  }
+  if (claim.status === "Inspection") {
+    return `<button class="btn btn-approve" onclick="finishClaim('${claim.claimNo}','Approved')">Approve</button>
+            <button class="btn btn-reject" onclick="finishClaim('${claim.claimNo}','Rejected')">Reject</button>`;
+  }
+  return `<button class="btn" disabled>Completed</button>`;
+}
+
+function renderClaims() {
+  const term = searchInput.value.trim().toLowerCase();
+  const selectedStatus = statusFilter.value;
+  const filtered = claims.filter(c => {
+    const matchesText = c.claimNo.toLowerCase().includes(term) || c.serial.toLowerCase().includes(term);
+    const matchesStatus = selectedStatus === "All" || c.status === selectedStatus;
+    return matchesText && matchesStatus;
+  });
+
+  body.innerHTML = filtered.map(c => `
+    <tr>
+      <td class="claim">${c.claimNo}</td>
+      <td class="serial">${c.serial}</td>
+      <td>${c.model}</td><td>${c.city}</td><td>${c.date}</td>
+      <td><span class="status s-${c.status}">${c.status}</span></td>
+      <td><div class="actions">${actionButtons(c)}</div></td>
+    </tr>`).join("");
+  document.getElementById("emptyMessage").hidden = filtered.length !== 0;
+  updateSummary();
+}
+
+function moveToInspection(claimNo) {
+  const claim = claims.find(c => c.claimNo === claimNo);
+  if (claim && claim.status === "New") {
+    claim.status = "Inspection";
+    renderClaims();
+  }
+}
+function finishClaim(claimNo, finalStatus) {
+  const claim = claims.find(c => c.claimNo === claimNo);
+  if (claim && claim.status === "Inspection" && ["Approved","Rejected"].includes(finalStatus)) {
+    claim.status = finalStatus;
+    renderClaims();
+  }
+}
+
+searchInput.addEventListener("input", renderClaims);
+statusFilter.addEventListener("change", renderClaims);
+document.getElementById("today").textContent = "Assessment demo · " + new Date().toLocaleDateString("en-IN");
+renderClaims();
+</script>
+</body>
+</html>

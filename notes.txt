@@ -1,0 +1,27 @@
+Megamp Industries - Battery Warranty Claims Dashboard
+======================================================
+
+What is included:
+- index.html: single-page dashboard with 15 fictional sample claims.
+- proposal.pdf: one-page backend proposal.
+
+How to run:
+1. Keep index.html on your computer.
+2. Double-click index.html, or right-click and open it with Chrome/Edge.
+3. Search by claim number or serial number.
+4. Use the status dropdown to filter claims.
+5. Click Start inspection for a New claim.
+6. For an Inspection claim, choose Approve or Reject.
+7. Summary cards and the table update immediately.
+
+What I would add with more time:
+- Connect the dashboard to a secure backend API and PostgreSQL database.
+- Add login, role-based access and password reset.
+- Add claim creation/editing forms and customer details.
+- Add inspection notes, attachments and claim-history tracking.
+- Add pagination, export to CSV and automated tests.
+- Improve accessibility and add confirmation messages before final decisions.
+
+AI tools used:
+- ChatGPT was used as an assistance tool for planning, code drafting and reviewing the assignment requirements.
+- I reviewed and tested the generated dashboard and would make sure I can explain each part of the implementation.
